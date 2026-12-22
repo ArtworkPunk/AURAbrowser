@@ -4,20 +4,28 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AURA — браузер для Windows</title>
+
+  <!-- Иконка сайта (favicon) -->
+  <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/ArtworkPunk/AURAbrowser/main/appicon.png" />
+  <link rel="apple-touch-icon" href="https://raw.githubusercontent.com/ArtworkPunk/AURAbrowser/main/appicon.png" />
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #09090b;
-      --bg-elevated: #111114;
+      --bg: #08080a;
+      --bg-elevated: #101012;
       --surface: #141418;
-      --surface-hover: #19191f;
-      --border: rgba(255, 255, 255, 0.08);
-      --border-strong: rgba(255, 255, 255, 0.16);
-      --text: #f4f4f6;
-      --text-muted: #8e8e98;
-      --text-dim: #5c5c66;
+      --surface-hover: #1b1b20;
+      --border: rgba(255, 255, 255, 0.07);
+      --border-accent: rgba(255, 122, 26, 0.28);
+      --text: #f6f1eb;
+      --text-muted: #a29a93;
+      --text-dim: #635c55;
+      --accent: #ff7a1a;
+      --accent-2: #ffb347;
+      --accent-3: #ff3d00;
       --radius-lg: 18px;
       --radius-md: 12px;
       --radius-sm: 8px;
@@ -34,14 +42,18 @@
       -webkit-font-smoothing: antialiased;
     }
 
+    /* Тёплое фоновое свечение */
     .ambient-glow {
       position: fixed;
-      top: -20vh;
+      top: -25vh;
       left: 50%;
       transform: translateX(-50%);
-      width: 90vw;
-      height: 70vh;
-      background: radial-gradient(circle at 50% 35%, rgba(255,255,255,0.07), rgba(120,120,255,0.03) 45%, transparent 70%);
+      width: 100vw;
+      height: 80vh;
+      background:
+        radial-gradient(circle at 50% 30%, rgba(255, 122, 26, 0.10), transparent 55%),
+        radial-gradient(circle at 20% 10%, rgba(255, 61, 0, 0.06), transparent 45%),
+        radial-gradient(circle at 80% 15%, rgba(255, 179, 71, 0.05), transparent 45%);
       pointer-events: none;
       z-index: 0;
     }
@@ -52,7 +64,7 @@
       z-index: 50;
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
-      background: rgba(9, 9, 11, 0.72);
+      background: rgba(8, 8, 10, 0.78);
       border-bottom: 1px solid var(--border);
     }
 
@@ -77,12 +89,12 @@
       font-size: 15px;
     }
 
-    .logo-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: #fff;
-      box-shadow: 0 0 14px rgba(255,255,255,0.8);
+    .logo-img {
+      height: 30px;
+      width: 30px;
+      border-radius: 7px;
+      display: block;
+      box-shadow: 0 0 18px rgba(255, 122, 26, 0.35);
     }
 
     .nav-links {
@@ -100,7 +112,7 @@
       transition: color 0.2s ease;
     }
 
-    .nav-links a:hover { color: var(--text); }
+    .nav-links a:hover { color: var(--accent-2); }
 
     .btn {
       display: inline-flex;
@@ -119,25 +131,28 @@
     }
 
     .btn-primary {
-      background: #ffffff;
-      color: #09090b;
-      box-shadow: 0 0 24px rgba(255,255,255,0.18);
+      background: linear-gradient(135deg, var(--accent-3), var(--accent), var(--accent-2));
+      color: #140a04;
+      box-shadow: 0 0 26px rgba(255, 122, 26, 0.35);
+      font-weight: 700;
     }
 
     .btn-primary:hover {
-      background: #e4e4e7;
+      filter: brightness(1.08);
       transform: translateY(-1px);
+      box-shadow: 0 0 34px rgba(255, 122, 26, 0.5);
     }
 
     .btn-secondary {
-      background: rgba(255,255,255,0.04);
+      background: rgba(255, 255, 255, 0.03);
       color: var(--text);
       border-color: var(--border);
     }
 
     .btn-secondary:hover {
-      background: rgba(255,255,255,0.09);
-      border-color: var(--border-strong);
+      background: rgba(255, 122, 26, 0.08);
+      border-color: var(--border-accent);
+      color: var(--accent-2);
       transform: translateY(-1px);
     }
 
@@ -146,8 +161,41 @@
       z-index: 1;
       max-width: 1180px;
       margin: 0 auto;
-      padding: 64px 24px 48px;
+      padding: 56px 24px 48px;
       text-align: center;
+    }
+
+    /* Крупная иконка в hero */
+    .hero-icon-wrap {
+      position: relative;
+      width: 112px;
+      height: 112px;
+      margin: 0 auto 26px;
+      display: grid;
+      place-items: center;
+    }
+
+    .hero-icon-wrap::before {
+      content: '';
+      position: absolute;
+      inset: -28px;
+      background: radial-gradient(circle, rgba(255, 122, 26, 0.30), transparent 68%);
+      filter: blur(22px);
+      border-radius: 50%;
+      z-index: 0;
+    }
+
+    .hero-icon {
+      position: relative;
+      z-index: 1;
+      width: 112px;
+      height: 112px;
+      border-radius: 26px;
+      display: block;
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.10),
+        0 18px 45px rgba(0, 0, 0, 0.65),
+        0 0 40px rgba(255, 122, 26, 0.25);
     }
 
     .badge {
@@ -156,10 +204,10 @@
       gap: 8px;
       padding: 6px 14px;
       border-radius: 999px;
-      background: rgba(255,255,255,0.04);
-      border: 1px solid var(--border);
+      background: rgba(255, 122, 26, 0.07);
+      border: 1px solid var(--border-accent);
       font-size: 12px;
-      color: var(--text-muted);
+      color: var(--accent-2);
       margin-bottom: 22px;
       letter-spacing: 0.04em;
     }
@@ -168,8 +216,8 @@
       width: 6px;
       height: 6px;
       border-radius: 50%;
-      background: #4ade80;
-      box-shadow: 0 0 8px #4ade80;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
     }
 
     .hero h1 {
@@ -178,7 +226,7 @@
       letter-spacing: -0.03em;
       line-height: 1.08;
       margin-bottom: 18px;
-      background: linear-gradient(180deg, #ffffff 0%, #a1a1aa 100%);
+      background: linear-gradient(180deg, #fff7ef 0%, #ffb347 55%, #ff7a1a 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
@@ -206,11 +254,11 @@
       margin: 0 auto;
       border-radius: 16px;
       background: #0d0d10;
-      border: 1px solid rgba(255,255,255,0.12);
+      border: 1px solid rgba(255, 255, 255, 0.10);
       box-shadow:
-        0 0 0 1px rgba(0,0,0,0.8),
-        0 30px 90px rgba(0,0,0,0.85),
-        0 0 80px rgba(255,255,255,0.04);
+        0 0 0 1px rgba(0, 0, 0, 0.85),
+        0 30px 90px rgba(0, 0, 0, 0.85),
+        0 0 90px rgba(255, 122, 26, 0.07);
       overflow: hidden;
       text-align: left;
       user-select: none;
@@ -220,7 +268,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: #08080a;
+      background: #070709;
       height: 40px;
       padding: 0 10px;
       border-bottom: 1px solid #1a1a1f;
@@ -250,7 +298,7 @@
       display: flex;
       align-items: center;
       gap: 12px;
-      background: #101014;
+      background: #0f0f13;
       padding: 8px 12px;
       border-bottom: 1px solid #18181d;
     }
@@ -304,7 +352,7 @@
     .newtab-viewport {
       position: relative;
       min-height: 560px;
-      background: radial-gradient(circle at 50% 35%, #151519 0%, #0e0e11 65%, #0a0a0c 100%);
+      background: radial-gradient(circle at 50% 35%, #17151a 0%, #0e0e11 65%, #0a0a0c 100%);
       padding: 64px 24px 40px;
       display: flex;
       flex-direction: column;
@@ -319,18 +367,20 @@
       font-weight: 700;
       letter-spacing: -0.02em;
       line-height: 1;
-      color: #ffffff;
+      color: #fff7ef;
       margin-bottom: 8px;
+      text-shadow: 0 0 30px rgba(255, 122, 26, 0.25);
     }
 
-    .clock-date { font-size: 13px; color: #8e8e98; margin-bottom: 14px; }
+    .clock-date { font-size: 13px; color: #a29a93; margin-bottom: 14px; }
 
     .aura-wordmark {
       font-size: 11px;
       letter-spacing: 1.1em;
       padding-left: 1.1em;
-      color: #5c5c66;
+      color: var(--accent);
       font-weight: 600;
+      opacity: 0.75;
     }
 
     .mock-search {
@@ -356,8 +406,8 @@
 
     .mock-search input::placeholder { color: #6e6e78; }
     .mock-search input:focus {
-      border-color: rgba(255,255,255,0.32);
-      box-shadow: 0 0 0 3px rgba(255,255,255,0.05);
+      border-color: rgba(255, 122, 26, 0.55);
+      box-shadow: 0 0 0 3px rgba(255, 122, 26, 0.12);
     }
 
     .mock-search svg {
@@ -393,7 +443,7 @@
     .shortcut-card:hover {
       transform: translateY(-3px);
       background: #19191f;
-      border-color: rgba(255,255,255,0.22);
+      border-color: rgba(255, 122, 26, 0.35);
     }
 
     .shortcut-icon {
@@ -464,6 +514,9 @@
       font-weight: 700;
       letter-spacing: -0.025em;
       margin-bottom: 14px;
+      background: linear-gradient(180deg, #fff7ef 0%, #ffb347 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
 
     .section-header p { color: var(--text-muted); font-size: 16px; }
@@ -475,7 +528,7 @@
     }
 
     .feature-card {
-      background: linear-gradient(180deg, rgba(255,255,255,0.035), rgba(255,255,255,0.01));
+      background: linear-gradient(180deg, rgba(255, 122, 26, 0.05), rgba(255, 255, 255, 0.01));
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
       padding: 28px;
@@ -483,7 +536,7 @@
     }
 
     .feature-card:hover {
-      border-color: var(--border-strong);
+      border-color: var(--border-accent);
       transform: translateY(-2px);
     }
 
@@ -491,12 +544,13 @@
       width: 42px;
       height: 42px;
       border-radius: 10px;
-      background: rgba(255,255,255,0.06);
-      border: 1px solid var(--border);
+      background: rgba(255, 122, 26, 0.10);
+      border: 1px solid rgba(255, 122, 26, 0.22);
       display: grid;
       place-items: center;
       margin-bottom: 20px;
       font-size: 18px;
+      color: var(--accent-2);
     }
 
     .feature-card h3 { font-size: 18px; font-weight: 600; margin-bottom: 10px; }
@@ -519,7 +573,7 @@
       justify-content: space-between;
     }
 
-    .panel h3 { font-size: 22px; margin-bottom: 12px; }
+    .panel h3 { font-size: 22px; margin-bottom: 12px; color: var(--accent-2); }
     .panel p { color: var(--text-muted); font-size: 15px; margin-bottom: 24px; }
 
     .metric-list { display: flex; flex-direction: column; gap: 14px; }
@@ -534,11 +588,14 @@
     }
 
     .metric-row span:first-child { color: var(--text-muted); }
-    .metric-row span:last-child { font-weight: 600; font-family: 'JetBrains Mono', monospace; text-align: right; }
+    .metric-row span:last-child { font-weight: 600; font-family: 'JetBrains Mono', monospace; text-align: right; color: var(--accent-2); }
 
     .cta-box {
-      background: radial-gradient(circle at 50% 0%, rgba(255,255,255,0.09), rgba(255,255,255,0.02) 70%);
-      border: 1px solid var(--border-strong);
+      background:
+        radial-gradient(circle at 50% 0%, rgba(255, 122, 26, 0.16), transparent 60%),
+        radial-gradient(circle at 50% 100%, rgba(255, 61, 0, 0.08), transparent 55%),
+        rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-accent);
       border-radius: 24px;
       padding: 64px 32px;
       text-align: center;
@@ -548,6 +605,9 @@
       font-size: clamp(28px, 4vw, 42px);
       margin-bottom: 14px;
       letter-spacing: -0.02em;
+      background: linear-gradient(180deg, #fff7ef 0%, #ffb347 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
 
     .cta-box p {
@@ -571,7 +631,7 @@
       gap: 10px 22px;
       padding: 12px 20px;
       border-radius: 12px;
-      background: rgba(0,0,0,0.35);
+      background: rgba(0, 0, 0, 0.4);
       border: 1px solid var(--border);
       font-size: 12.5px;
       color: var(--text-muted);
@@ -595,7 +655,7 @@
       text-decoration: none;
     }
 
-    footer a:hover { color: var(--text); }
+    footer a:hover { color: var(--accent-2); }
 
     @media (max-width: 900px) {
       .features-grid, .showcase-panels { grid-template-columns: 1fr; }
@@ -617,7 +677,11 @@
   <header>
     <div class="nav-container">
       <a href="#" class="logo">
-        <span class="logo-dot"></span>
+        <img
+          src="https://raw.githubusercontent.com/ArtworkPunk/AURAbrowser/main/appicon.png"
+          alt="AURA"
+          class="logo-img"
+        />
         AURA
       </a>
       <ul class="nav-links">
@@ -634,15 +698,25 @@
 
   <main>
     <section class="hero">
+      <div class="hero-icon-wrap">
+        <img
+          src="https://raw.githubusercontent.com/ArtworkPunk/AURAbrowser/main/appicon.png"
+          alt="Иконка AURA"
+          class="hero-icon"
+        />
+      </div>
+
       <div class="badge">
         <span></span>
         Windows 10/11 (amd64) • Версия 1.0.0 • Закрытый исходный код
       </div>
+
       <h1>Браузер, в котором<br>ничего не отвлекает</h1>
       <p>
         AURA — минималистичный браузер с тёмным интерфейсом, живой стартовой страницей,
         встроенной фильтрацией рекламы и DNS-списками. Публикуется только готовый установщик.
       </p>
+
       <div class="hero-actions">
         <a href="https://github.com/ArtworkPunk/AURAbrowser/releases/download/1.0.0/Aura.Browser-amd64-installer.exe" class="btn btn-primary">
           Скачать установщик (.exe)
@@ -775,7 +849,7 @@
         <div class="feature-card">
           <div class="feature-icon">🛡️</div>
           <h3>Фильтрация рекламы и DNS</h3>
-          <p>Встроенные списки `aura_adblock.txt` и `aura_dns.txt` работают локально, без сторонних серверов.</p>
+          <p>Встроенные списки aura_adblock.txt и aura_dns.txt работают локально, без сторонних серверов.</p>
         </div>
         <div class="feature-card">
           <div class="feature-icon">🌙</div>
@@ -822,9 +896,9 @@
             </p>
           </div>
           <div style="background:#0b0b0e;border:1px solid #222228;border-radius:12px;padding:22px;text-align:center;">
-            <div style="font-size:36px;font-weight:700;letter-spacing:-0.02em;color:#fff;">14:17</div>
-            <div style="font-size:12px;color:#8e8e98;margin-top:4px;">Вторник, 22 Декабря</div>
-            <div style="font-size:10px;letter-spacing:0.9em;padding-left:0.9em;color:#5c5c66;margin-top:12px;">A U R A</div>
+            <div style="font-size:36px;font-weight:700;letter-spacing:-0.02em;color:#fff7ef;">14:17</div>
+            <div style="font-size:12px;color:#a29a93;margin-top:4px;">Вторник, 22 Декабря</div>
+            <div style="font-size:10px;letter-spacing:0.9em;padding-left:0.9em;color:#ff7a1a;margin-top:12px;">A U R A</div>
           </div>
         </div>
       </div>

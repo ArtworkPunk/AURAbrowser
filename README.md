@@ -17,7 +17,7 @@
 
 **AURA Browser** is a lightweight, monochrome browser for Windows — built to keep the web close and distractions far away.
 
-[Features](#features) · [Preview](#preview) · [Build](#build-from-source) · [Architecture](#architecture) · [Roadmap](#roadmap)
+[Features](#features) · [Preview](#preview) · [Architecture](#architecture)
 
 </div>
 

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AURA — браузер для Windows</title>
 
-  <!-- Иконка сайта (favicon) -->
+  <!-- Иконка сайта -->
   <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/ArtworkPunk/AURAbrowser/main/appicon.png" />
   <link rel="apple-touch-icon" href="https://raw.githubusercontent.com/ArtworkPunk/AURAbrowser/main/appicon.png" />
 
@@ -14,18 +14,20 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #08080a;
-      --bg-elevated: #101012;
-      --surface: #141418;
-      --surface-hover: #1b1b20;
-      --border: rgba(255, 255, 255, 0.07);
-      --border-accent: rgba(255, 122, 26, 0.28);
-      --text: #f6f1eb;
-      --text-muted: #a29a93;
-      --text-dim: #635c55;
-      --accent: #ff7a1a;
-      --accent-2: #ffb347;
-      --accent-3: #ff3d00;
+      --bg: #070707;
+      --bg-graphite: #0d0c0b;
+      --bg-elevated: #121110;
+      --surface: #171513;
+      --surface-hover: #1f1c19;
+      --border: rgba(255, 175, 110, 0.11);
+      --border-strong: rgba(255, 138, 42, 0.36);
+      --text: #f5efe6;
+      --text-muted: #a69c92;
+      --text-dim: #665e57;
+      --flame-core: #fff1d6;
+      --flame-gold: #ffbe5c;
+      --flame-orange: #ff7a1a;
+      --flame-red: #e83b00;
       --radius-lg: 18px;
       --radius-md: 12px;
       --radius-sm: 8px;
@@ -40,22 +42,35 @@
       line-height: 1.5;
       overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
+      position: relative;
     }
 
-    /* Тёплое фоновое свечение */
-    .ambient-glow {
+    /* Фоновый canvas с дымом и пламенем */
+    #phoenix-canvas {
       position: fixed;
-      top: -25vh;
-      left: 50%;
-      transform: translateX(-50%);
+      inset: 0;
       width: 100vw;
-      height: 80vh;
-      background:
-        radial-gradient(circle at 50% 30%, rgba(255, 122, 26, 0.10), transparent 55%),
-        radial-gradient(circle at 20% 10%, rgba(255, 61, 0, 0.06), transparent 45%),
-        radial-gradient(circle at 80% 15%, rgba(255, 179, 71, 0.05), transparent 45%);
-      pointer-events: none;
+      height: 100vh;
       z-index: 0;
+      pointer-events: none;
+      opacity: 0.92;
+    }
+
+    /* Тёмная вуаль, чтобы сайт оставался графитово-чёрным */
+    .graphite-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 75% 55% at 50% 0%, rgba(255, 95, 10, 0.08), transparent 62%),
+        radial-gradient(ellipse 65% 50% at 50% 100%, rgba(255, 75, 0, 0.06), transparent 65%),
+        linear-gradient(180deg, rgba(7,7,7,0.58) 0%, rgba(7,7,7,0.28) 28%, rgba(7,7,7,0.62) 75%, rgba(7,7,7,0.92) 100%);
+    }
+
+    header, main, footer {
+      position: relative;
+      z-index: 2;
     }
 
     header {
@@ -64,7 +79,7 @@
       z-index: 50;
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
-      background: rgba(8, 8, 10, 0.78);
+      background: rgba(8, 8, 8, 0.72);
       border-bottom: 1px solid var(--border);
     }
 
@@ -81,7 +96,7 @@
     .logo {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 11px;
       text-decoration: none;
       color: var(--text);
       font-weight: 700;
@@ -90,11 +105,11 @@
     }
 
     .logo-img {
-      height: 30px;
-      width: 30px;
-      border-radius: 7px;
+      height: 32px;
+      width: 32px;
+      border-radius: 8px;
       display: block;
-      box-shadow: 0 0 18px rgba(255, 122, 26, 0.35);
+      box-shadow: 0 0 18px rgba(255, 110, 20, 0.4);
     }
 
     .nav-links {
@@ -112,7 +127,7 @@
       transition: color 0.2s ease;
     }
 
-    .nav-links a:hover { color: var(--accent-2); }
+    .nav-links a:hover { color: var(--flame-gold); }
 
     .btn {
       display: inline-flex;
@@ -124,78 +139,130 @@
       font-size: 14px;
       font-weight: 600;
       text-decoration: none;
-      transition: all 0.2s ease;
+      transition: all 0.25s ease;
       cursor: pointer;
       border: 1px solid transparent;
       font-family: inherit;
     }
 
     .btn-primary {
-      background: linear-gradient(135deg, var(--accent-3), var(--accent), var(--accent-2));
-      color: #140a04;
-      box-shadow: 0 0 26px rgba(255, 122, 26, 0.35);
+      background: linear-gradient(135deg, #ff5100 0%, #ff861c 48%, #ffc46b 100%);
+      color: #140802;
       font-weight: 700;
+      box-shadow: 0 0 24px rgba(255, 105, 15, 0.38), inset 0 1px 0 rgba(255, 240, 200, 0.45);
     }
 
     .btn-primary:hover {
       filter: brightness(1.08);
       transform: translateY(-1px);
-      box-shadow: 0 0 34px rgba(255, 122, 26, 0.5);
+      box-shadow: 0 0 34px rgba(255, 110, 20, 0.58);
     }
 
     .btn-secondary {
-      background: rgba(255, 255, 255, 0.03);
+      background: rgba(255, 140, 40, 0.04);
       color: var(--text);
       border-color: var(--border);
     }
 
     .btn-secondary:hover {
-      background: rgba(255, 122, 26, 0.08);
-      border-color: var(--border-accent);
-      color: var(--accent-2);
+      background: rgba(255, 120, 20, 0.11);
+      border-color: var(--border-strong);
+      color: var(--flame-gold);
       transform: translateY(-1px);
     }
 
     .hero {
-      position: relative;
-      z-index: 1;
       max-width: 1180px;
       margin: 0 auto;
-      padding: 56px 24px 48px;
+      padding: 54px 24px 48px;
       text-align: center;
     }
 
-    /* Крупная иконка в hero */
-    .hero-icon-wrap {
+    /* Иконка + кольцо-гало как на appicon.png */
+    .hero-emblem {
       position: relative;
-      width: 112px;
-      height: 112px;
-      margin: 0 auto 26px;
+      width: 160px;
+      height: 160px;
+      margin: 0 auto 24px;
       display: grid;
       place-items: center;
     }
 
-    .hero-icon-wrap::before {
+    .hero-emblem::before {
       content: '';
       position: absolute;
-      inset: -28px;
-      background: radial-gradient(circle, rgba(255, 122, 26, 0.30), transparent 68%);
-      filter: blur(22px);
+      inset: -32px;
       border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 110, 20, 0.36) 0%, rgba(255, 60, 0, 0.12) 45%, transparent 72%);
+      filter: blur(18px);
+      animation: pulseGlow 4.5s ease-in-out infinite;
       z-index: 0;
+    }
+
+    .halo-ring {
+      position: absolute;
+      width: 148px;
+      height: 148px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 200, 135, 0.55);
+      box-shadow:
+        0 0 22px rgba(255, 110, 20, 0.55),
+        inset 0 0 18px rgba(255, 140, 40, 0.35);
+      animation: ringPulse 4s ease-in-out infinite;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .halo-ring::before,
+    .halo-ring::after {
+      content: '';
+      position: absolute;
+      background: linear-gradient(90deg, transparent, rgba(255, 224, 175, 0.85), transparent);
+      opacity: 0.75;
+    }
+    .halo-ring::before {
+      left: 50%;
+      top: -10px;
+      bottom: -10px;
+      width: 1px;
+      transform: translateX(-50%);
+      background: linear-gradient(180deg, transparent, rgba(255, 224, 175, 0.9), transparent);
+    }
+    .halo-ring::after {
+      top: 50%;
+      left: -10px;
+      right: -10px;
+      height: 1px;
+      transform: translateY(-50%);
     }
 
     .hero-icon {
       position: relative;
-      z-index: 1;
-      width: 112px;
-      height: 112px;
+      z-index: 2;
+      width: 118px;
+      height: 118px;
       border-radius: 26px;
       display: block;
       box-shadow:
-        0 0 0 1px rgba(255, 255, 255, 0.10),
-        0 18px 45px rgba(0, 0, 0, 0.65),
-        0 0 40px rgba(255, 122, 26, 0.25);
+        0 0 0 1px rgba(255, 210, 160, 0.18),
+        0 18px 44px rgba(0, 0, 0, 0.85),
+        0 0 34px rgba(255, 100, 15, 0.38);
+      animation: floatIcon 6s ease-in-out infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(0.95); opacity: 0.75; }
+      50% { transform: scale(1.08); opacity: 1; }
+    }
+
+    @keyframes ringPulse {
+      0%, 100% { transform: scale(0.98); opacity: 0.62; }
+      50% { transform: scale(1.03); opacity: 0.98; }
+    }
+
+    @keyframes floatIcon {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
     }
 
     .badge {
@@ -204,20 +271,27 @@
       gap: 8px;
       padding: 6px 14px;
       border-radius: 999px;
-      background: rgba(255, 122, 26, 0.07);
-      border: 1px solid var(--border-accent);
+      background: rgba(255, 120, 20, 0.07);
+      border: 1px solid var(--border-strong);
       font-size: 12px;
-      color: var(--accent-2);
-      margin-bottom: 22px;
+      color: #ffc885;
+      margin-bottom: 20px;
       letter-spacing: 0.04em;
+      backdrop-filter: blur(6px);
     }
 
     .badge span {
       width: 6px;
       height: 6px;
       border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 10px var(--accent);
+      background: var(--flame-orange);
+      box-shadow: 0 0 10px var(--flame-orange);
+      animation: emberBlink 2.2s infinite;
+    }
+
+    @keyframes emberBlink {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
     }
 
     .hero h1 {
@@ -226,9 +300,10 @@
       letter-spacing: -0.03em;
       line-height: 1.08;
       margin-bottom: 18px;
-      background: linear-gradient(180deg, #fff7ef 0%, #ffb347 55%, #ff7a1a 100%);
+      background: linear-gradient(180deg, #fff8ee 0%, #ffd79b 42%, #ff7a1a 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 28px rgba(255, 95, 10, 0.22));
     }
 
     .hero p {
@@ -244,7 +319,7 @@
       justify-content: center;
       gap: 14px;
       flex-wrap: wrap;
-      margin-bottom: 64px;
+      margin-bottom: 60px;
     }
 
     /* Макет браузера */
@@ -253,12 +328,12 @@
       max-width: 1080px;
       margin: 0 auto;
       border-radius: 16px;
-      background: #0d0d10;
-      border: 1px solid rgba(255, 255, 255, 0.10);
+      background: #0c0b0a;
+      border: 1px solid rgba(255, 165, 90, 0.16);
       box-shadow:
-        0 0 0 1px rgba(0, 0, 0, 0.85),
-        0 30px 90px rgba(0, 0, 0, 0.85),
-        0 0 90px rgba(255, 122, 26, 0.07);
+        0 0 0 1px rgba(0, 0, 0, 0.9),
+        0 32px 96px rgba(0, 0, 0, 0.92),
+        0 0 100px rgba(255, 95, 10, 0.09);
       overflow: hidden;
       text-align: left;
       user-select: none;
@@ -268,10 +343,10 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: #070709;
+      background: #060606;
       height: 40px;
       padding: 0 10px;
-      border-bottom: 1px solid #1a1a1f;
+      border-bottom: 1px solid #191715;
     }
 
     .tab-left { display: flex; align-items: center; gap: 6px; }
@@ -279,35 +354,41 @@
     .tab-active {
       display: flex;
       align-items: center;
-      gap: 10px;
-      background: #141418;
+      gap: 8px;
+      background: #131211;
       height: 32px;
-      padding: 0 12px 0 14px;
+      padding: 0 12px 0 12px;
       border-radius: 7px 7px 0 0;
       font-size: 12px;
-      color: #e4e4e7;
-      border: 1px solid #222228;
+      color: #ece5dc;
+      border: 1px solid #24201c;
       border-bottom: none;
     }
 
-    .tab-close { color: #71717a; font-size: 14px; line-height: 1; }
-    .tab-add { width: 28px; height: 28px; display: grid; place-items: center; color: #71717a; font-size: 18px; margin-left: 4px; }
-    .window-controls { display: flex; gap: 18px; padding-right: 8px; color: #71717a; font-size: 13px; }
+    .tab-favicon {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+    }
+
+    .tab-close { color: #786f66; font-size: 14px; line-height: 1; }
+    .tab-add { width: 28px; height: 28px; display: grid; place-items: center; color: #786f66; font-size: 18px; margin-left: 4px; }
+    .window-controls { display: flex; gap: 18px; padding-right: 8px; color: #786f66; font-size: 13px; }
 
     .chrome-toolbar {
       display: flex;
       align-items: center;
       gap: 12px;
-      background: #0f0f13;
+      background: #0e0d0c;
       padding: 8px 12px;
-      border-bottom: 1px solid #18181d;
+      border-bottom: 1px solid #181614;
     }
 
     .nav-icons {
       display: flex;
       align-items: center;
       gap: 12px;
-      color: #71717a;
+      color: #786f66;
       font-size: 15px;
       padding: 0 4px;
     }
@@ -317,42 +398,43 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: #17171c;
-      border: 1px solid #23232a;
+      background: #161412;
+      border: 1px solid #26211d;
       border-radius: 8px;
       height: 34px;
       padding: 0 12px;
-      color: #8e8e98;
+      color: #968c82;
       font-size: 12.5px;
     }
 
     .address-bar-left { display: flex; align-items: center; gap: 8px; }
-    .toolbar-right { display: flex; align-items: center; gap: 12px; color: #a1a1aa; padding-right: 4px; }
+    .toolbar-right { display: flex; align-items: center; gap: 12px; color: #a69c92; padding-right: 4px; }
 
     .chrome-bookmarks {
       display: flex;
       align-items: center;
       gap: 18px;
-      background: #0d0d10;
+      background: #0c0b0a;
       padding: 6px 14px;
-      border-bottom: 1px solid #18181d;
+      border-bottom: 1px solid #181614;
       font-size: 12px;
-      color: #d4d4d8;
+      color: #d8cfc5;
     }
 
     .bm-item { display: flex; align-items: center; gap: 6px; }
     .bm-add {
-      border: 1px dashed #2d2d35;
+      border: 1px dashed #322b25;
       padding: 2px 10px;
       border-radius: 6px;
-      color: #8e8e98;
+      color: #8f857b;
       font-size: 11.5px;
     }
 
     .newtab-viewport {
       position: relative;
       min-height: 560px;
-      background: radial-gradient(circle at 50% 35%, #17151a 0%, #0e0e11 65%, #0a0a0c 100%);
+      background:
+        radial-gradient(circle at 50% 36%, rgba(255, 110, 20, 0.11) 0%, rgba(22, 19, 17, 0.75) 38%, #0b0a09 74%);
       padding: 64px 24px 40px;
       display: flex;
       flex-direction: column;
@@ -367,20 +449,21 @@
       font-weight: 700;
       letter-spacing: -0.02em;
       line-height: 1;
-      color: #fff7ef;
+      color: #fff5e6;
       margin-bottom: 8px;
-      text-shadow: 0 0 30px rgba(255, 122, 26, 0.25);
+      text-shadow: 0 0 32px rgba(255, 105, 15, 0.35);
     }
 
-    .clock-date { font-size: 13px; color: #a29a93; margin-bottom: 14px; }
+    .clock-date { font-size: 13px; color: #a69c92; margin-bottom: 14px; }
 
     .aura-wordmark {
       font-size: 11px;
       letter-spacing: 1.1em;
       padding-left: 1.1em;
-      color: var(--accent);
+      color: #ff8f33;
       font-weight: 600;
-      opacity: 0.75;
+      opacity: 0.82;
+      text-shadow: 0 0 14px rgba(255, 110, 20, 0.45);
     }
 
     .mock-search {
@@ -393,21 +476,21 @@
     .mock-search input {
       width: 100%;
       height: 48px;
-      background: #141418;
-      border: 1px solid #26262e;
+      background: rgba(20, 18, 16, 0.92);
+      border: 1px solid #2b2520;
       border-radius: 12px;
       padding: 0 18px 0 44px;
-      color: #ffffff;
+      color: #fff5e6;
       font-size: 14px;
       outline: none;
       transition: border-color 0.2s, box-shadow 0.2s;
       font-family: inherit;
     }
 
-    .mock-search input::placeholder { color: #6e6e78; }
+    .mock-search input::placeholder { color: #756c63; }
     .mock-search input:focus {
-      border-color: rgba(255, 122, 26, 0.55);
-      box-shadow: 0 0 0 3px rgba(255, 122, 26, 0.12);
+      border-color: rgba(255, 130, 35, 0.65);
+      box-shadow: 0 0 0 3px rgba(255, 110, 20, 0.14), 0 0 28px rgba(255, 90, 0, 0.18);
     }
 
     .mock-search svg {
@@ -415,7 +498,7 @@
       left: 16px;
       top: 50%;
       transform: translateY(-50%);
-      color: #71717a;
+      color: #8f857b;
     }
 
     .shortcuts-grid {
@@ -428,8 +511,8 @@
     }
 
     .shortcut-card {
-      background: #141418;
-      border: 1px solid #222228;
+      background: rgba(20, 18, 16, 0.86);
+      border: 1px solid #24201c;
       border-radius: 12px;
       padding: 14px 14px 12px;
       display: flex;
@@ -442,8 +525,9 @@
 
     .shortcut-card:hover {
       transform: translateY(-3px);
-      background: #19191f;
-      border-color: rgba(255, 122, 26, 0.35);
+      background: #1c1916;
+      border-color: rgba(255, 130, 35, 0.42);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
     }
 
     .shortcut-icon {
@@ -452,30 +536,30 @@
       border-radius: 7px;
       display: grid;
       place-items: center;
-      background: #1e1e24;
+      background: #1e1a17;
       font-size: 13px;
       font-weight: 700;
     }
 
-    .shortcut-name { font-size: 12.5px; font-weight: 600; color: #f4f4f6; }
-    .shortcut-url { font-size: 11px; color: #71717a; margin-top: -6px; }
+    .shortcut-name { font-size: 12.5px; font-weight: 600; color: #f5efe6; }
+    .shortcut-url { font-size: 11px; color: #80776e; margin-top: -6px; }
 
     .shortcut-add {
       max-width: 134px;
       border-style: dashed;
-      border-color: #2c2c35;
+      border-color: #302923;
       background: transparent;
       align-items: center;
       justify-content: center;
       text-align: center;
       padding: 18px 10px;
-      color: #8e8e98;
+      color: #8f857b;
       cursor: default;
     }
 
     .mock-hint {
       font-size: 11.5px;
-      color: #5c5c66;
+      color: #665e57;
       margin-top: 12px;
       text-align: center;
     }
@@ -487,26 +571,24 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: #16161b;
-      border: 1px solid #26262e;
-      color: #a1a1aa;
+      background: #151311;
+      border: 1px solid #28231f;
+      color: #a69c92;
       padding: 7px 12px;
       border-radius: 999px;
       font-size: 11.5px;
     }
 
     .section {
-      position: relative;
-      z-index: 1;
       max-width: 1180px;
       margin: 0 auto;
-      padding: 96px 24px;
+      padding: 92px 24px;
     }
 
     .section-header {
       text-align: center;
       max-width: 640px;
-      margin: 0 auto 56px;
+      margin: 0 auto 54px;
     }
 
     .section-header h2 {
@@ -514,7 +596,7 @@
       font-weight: 700;
       letter-spacing: -0.025em;
       margin-bottom: 14px;
-      background: linear-gradient(180deg, #fff7ef 0%, #ffb347 100%);
+      background: linear-gradient(180deg, #fff8ee 0%, #ffc270 60%, #ff7818 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
@@ -528,29 +610,31 @@
     }
 
     .feature-card {
-      background: linear-gradient(180deg, rgba(255, 122, 26, 0.05), rgba(255, 255, 255, 0.01));
+      background: linear-gradient(180deg, rgba(24, 21, 18, 0.82), rgba(12, 11, 10, 0.88));
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
       padding: 28px;
-      transition: border-color 0.25s ease, transform 0.25s ease;
+      transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+      backdrop-filter: blur(8px);
     }
 
     .feature-card:hover {
-      border-color: var(--border-accent);
+      border-color: var(--border-strong);
       transform: translateY(-2px);
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55), 0 0 28px rgba(255, 95, 10, 0.08);
     }
 
     .feature-icon {
       width: 42px;
       height: 42px;
       border-radius: 10px;
-      background: rgba(255, 122, 26, 0.10);
-      border: 1px solid rgba(255, 122, 26, 0.22);
+      background: rgba(255, 115, 20, 0.11);
+      border: 1px solid rgba(255, 130, 35, 0.25);
       display: grid;
       place-items: center;
       margin-bottom: 20px;
       font-size: 18px;
-      color: var(--accent-2);
+      color: var(--flame-gold);
     }
 
     .feature-card h3 { font-size: 18px; font-weight: 600; margin-bottom: 10px; }
@@ -564,16 +648,17 @@
     }
 
     .panel {
-      background: var(--bg-elevated);
+      background: rgba(14, 13, 12, 0.86);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
       padding: 36px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      backdrop-filter: blur(8px);
     }
 
-    .panel h3 { font-size: 22px; margin-bottom: 12px; color: var(--accent-2); }
+    .panel h3 { font-size: 22px; margin-bottom: 12px; color: #ffd28f; }
     .panel p { color: var(--text-muted); font-size: 15px; margin-bottom: 24px; }
 
     .metric-list { display: flex; flex-direction: column; gap: 14px; }
@@ -588,24 +673,27 @@
     }
 
     .metric-row span:first-child { color: var(--text-muted); }
-    .metric-row span:last-child { font-weight: 600; font-family: 'JetBrains Mono', monospace; text-align: right; color: var(--accent-2); }
+    .metric-row span:last-child { font-weight: 600; font-family: 'JetBrains Mono', monospace; text-align: right; color: #ffb55c; }
 
     .cta-box {
+      position: relative;
+      overflow: hidden;
       background:
-        radial-gradient(circle at 50% 0%, rgba(255, 122, 26, 0.16), transparent 60%),
-        radial-gradient(circle at 50% 100%, rgba(255, 61, 0, 0.08), transparent 55%),
-        rgba(255, 255, 255, 0.02);
-      border: 1px solid var(--border-accent);
+        radial-gradient(circle at 50% 0%, rgba(255, 105, 15, 0.18), transparent 58%),
+        radial-gradient(circle at 50% 100%, rgba(255, 55, 0, 0.10), transparent 58%),
+        rgba(12, 11, 10, 0.88);
+      border: 1px solid var(--border-strong);
       border-radius: 24px;
       padding: 64px 32px;
       text-align: center;
+      backdrop-filter: blur(8px);
     }
 
     .cta-box h2 {
       font-size: clamp(28px, 4vw, 42px);
       margin-bottom: 14px;
       letter-spacing: -0.02em;
-      background: linear-gradient(180deg, #fff7ef 0%, #ffb347 100%);
+      background: linear-gradient(180deg, #fff8ee 0%, #ffc778 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
@@ -631,7 +719,7 @@
       gap: 10px 22px;
       padding: 12px 20px;
       border-radius: 12px;
-      background: rgba(0, 0, 0, 0.4);
+      background: rgba(0, 0, 0, 0.48);
       border: 1px solid var(--border);
       font-size: 12.5px;
       color: var(--text-muted);
@@ -646,8 +734,6 @@
       text-align: center;
       color: var(--text-dim);
       font-size: 13px;
-      position: relative;
-      z-index: 1;
     }
 
     footer a {
@@ -655,7 +741,7 @@
       text-decoration: none;
     }
 
-    footer a:hover { color: var(--accent-2); }
+    footer a:hover { color: var(--flame-gold); }
 
     @media (max-width: 900px) {
       .features-grid, .showcase-panels { grid-template-columns: 1fr; }
@@ -667,12 +753,22 @@
     @media (max-width: 520px) {
       .chrome-bookmarks, .nav-icons { display: none; }
       .newtab-viewport { padding: 44px 14px 28px; }
+      .hero-emblem { width: 132px; height: 132px; }
+      .hero-icon { width: 96px; height: 96px; }
+      .halo-ring { width: 122px; height: 122px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #phoenix-canvas { display: none; }
+      .hero-icon, .halo-ring, .hero-emblem::before, .badge span { animation: none !important; }
     }
   </style>
 </head>
 <body>
 
-  <div class="ambient-glow"></div>
+  <!-- Живой фон: дым + пламя феникса + угли -->
+  <canvas id="phoenix-canvas"></canvas>
+  <div class="graphite-vignette"></div>
 
   <header>
     <div class="nav-container">
@@ -698,7 +794,9 @@
 
   <main>
     <section class="hero">
-      <div class="hero-icon-wrap">
+      <!-- Иконка с кольцом-гало и дымным свечением -->
+      <div class="hero-emblem">
+        <div class="halo-ring"></div>
         <img
           src="https://raw.githubusercontent.com/ArtworkPunk/AURAbrowser/main/appicon.png"
           alt="Иконка AURA"
@@ -713,8 +811,8 @@
 
       <h1>Браузер, в котором<br>ничего не отвлекает</h1>
       <p>
-        AURA — минималистичный браузер с тёмным интерфейсом, живой стартовой страницей,
-        встроенной фильтрацией рекламы и DNS-списками. Публикуется только готовый установщик.
+        AURA — минималистичный браузер в графитовой гамме с живой стартовой страницей,
+        встроенной фильтрацией рекламы и локальными DNS-списками.
       </p>
 
       <div class="hero-actions">
@@ -731,6 +829,11 @@
         <div class="chrome-tabs">
           <div class="tab-left">
             <div class="tab-active">
+              <img
+                src="https://raw.githubusercontent.com/ArtworkPunk/AURAbrowser/main/appicon.png"
+                alt=""
+                class="tab-favicon"
+              />
               <span>Новая вкладка</span>
               <span class="tab-close">×</span>
             </div>
@@ -895,10 +998,10 @@
               Всё остальное пространство отдано странице.
             </p>
           </div>
-          <div style="background:#0b0b0e;border:1px solid #222228;border-radius:12px;padding:22px;text-align:center;">
-            <div style="font-size:36px;font-weight:700;letter-spacing:-0.02em;color:#fff7ef;">14:17</div>
-            <div style="font-size:12px;color:#a29a93;margin-top:4px;">Вторник, 22 Декабря</div>
-            <div style="font-size:10px;letter-spacing:0.9em;padding-left:0.9em;color:#ff7a1a;margin-top:12px;">A U R A</div>
+          <div style="background:#0b0a09;border:1px solid #26211d;border-radius:12px;padding:22px;text-align:center;box-shadow: inset 0 0 30px rgba(255,95,10,0.08);">
+            <div style="font-size:36px;font-weight:700;letter-spacing:-0.02em;color:#fff5e6;text-shadow:0 0 20px rgba(255,105,15,0.35);">14:17</div>
+            <div style="font-size:12px;color:#a69c92;margin-top:4px;">Вторник, 22 Декабря</div>
+            <div style="font-size:10px;letter-spacing:0.9em;padding-left:0.9em;color:#ff8f33;margin-top:12px;">A U R A</div>
           </div>
         </div>
       </div>
@@ -935,6 +1038,7 @@
   </footer>
 
   <script>
+    // Живые часы и дата
     function updateClock() {
       const now = new Date();
       const hours = String(now.getHours()).padStart(2, '0');
@@ -951,6 +1055,7 @@
     updateClock();
     setInterval(updateClock, 10000);
 
+    // Поиск в макете
     document.getElementById('mock-search-form').addEventListener('submit', function (e) {
       e.preventDefault();
       const query = document.getElementById('mock-search-input').value.trim();
@@ -964,6 +1069,208 @@
         window.open(`https://www.google.com/search?q=${encodeURIComponent(query)}`, '_blank');
       }
     });
+
+    // ============================================================
+    // Анимация фона: графитовый дым + языки пламени феникса + угли
+    // ============================================================
+    (function initPhoenixCanvas() {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+      const canvas = document.getElementById('phoenix-canvas');
+      const ctx = canvas.getContext('2d');
+      let width = 0, height = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+      let time = 0;
+
+      // Спрайты для дыма и огня (предрендер для скорости)
+      function makeSprite(size, stops) {
+        const c = document.createElement('canvas');
+        c.width = size;
+        c.height = size;
+        const g = c.getContext('2d');
+        const grad = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+        stops.forEach(([pos, color]) => grad.addColorStop(pos, color));
+        g.fillStyle = grad;
+        g.fillRect(0, 0, size, size);
+        return c;
+      }
+
+      // Тёмно-дымчатый спрайт (графит + тёплый угольный оттенок)
+      const smokeSprite = makeSprite(256, [
+        [0, 'rgba(255, 150, 80, 0.22)'],
+        [0.32, 'rgba(120, 70, 40, 0.14)'],
+        [0.68, 'rgba(32, 28, 26, 0.10)'],
+        [1, 'rgba(0, 0, 0, 0)']
+      ]);
+
+      // Огненный спрайт (сердце пламени)
+      const flameSprite = makeSprite(256, [
+        [0, 'rgba(255, 240, 205, 0.52)'],
+        [0.22, 'rgba(255, 155, 45, 0.42)'],
+        [0.55, 'rgba(255, 72, 0, 0.22)'],
+        [0.85, 'rgba(160, 20, 0, 0.06)'],
+        [1, 'rgba(0, 0, 0, 0)']
+      ]);
+
+      // Искра
+      const sparkSprite = makeSprite(64, [
+        [0, 'rgba(255, 245, 220, 1)'],
+        [0.35, 'rgba(255, 140, 30, 0.85)'],
+        [0.7, 'rgba(255, 60, 0, 0.3)'],
+        [1, 'rgba(255, 0, 0, 0)']
+      ]);
+
+      const smokeParticles = [];
+      const flameParticles = [];
+      const sparks = [];
+
+      function spawnSmoke(initial) {
+        const spread = Math.random();
+        return {
+          x: width * (0.5 + (spread - 0.5) * 0.72) + (Math.random() - 0.5) * 120,
+          y: initial ? Math.random() * height : height + 80 + Math.random() * 80,
+          vx: (Math.random() - 0.5) * 0.28,
+          vy: -(0.22 + Math.random() * 0.42),
+          size: 160 + Math.random() * 220,
+          life: 0,
+          maxLife: 480 + Math.random() * 320,
+          phase: Math.random() * Math.PI * 2,
+          sway: 0.15 + Math.random() * 0.35,
+          alpha: 0.35 + Math.random() * 0.45
+        };
+      }
+
+      function spawnFlame(initial) {
+        return {
+          x: width * 0.5 + (Math.random() - 0.5) * width * 0.42,
+          y: initial ? Math.random() * height * 0.85 : height * (0.68 + Math.random() * 0.25),
+          vx: (Math.random() - 0.5) * 0.32,
+          vy: -(0.45 + Math.random() * 0.75),
+          size: 90 + Math.random() * 150,
+          life: 0,
+          maxLife: 180 + Math.random() * 160,
+          phase: Math.random() * Math.PI * 2,
+          sway: 0.25 + Math.random() * 0.5,
+          alpha: 0.4 + Math.random() * 0.5
+        };
+      }
+
+      function spawnSpark(initial) {
+        return {
+          x: width * (0.18 + Math.random() * 0.64),
+          y: initial ? Math.random() * height : height * (0.75 + Math.random() * 0.25),
+          vx: (Math.random() - 0.5) * 0.55,
+          vy: -(0.75 + Math.random() * 1.45),
+          size: 3 + Math.random() * 6,
+          life: 0,
+          maxLife: 140 + Math.random() * 180,
+          phase: Math.random() * Math.PI * 2
+        };
+      }
+
+      function resize() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+        canvas.style.width = width + 'px';
+        canvas.style.height = height + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        // Пересоздаём частицы под новый размер
+        smokeParticles.length = 0;
+        flameParticles.length = 0;
+        sparks.length = 0;
+
+        for (let i = 0; i < 34; i++) smokeParticles.push(spawnSmoke(true));
+        for (let i = 0; i < 42; i++) flameParticles.push(spawnFlame(true));
+        for (let i = 0; i < 75; i++) sparks.push(spawnSpark(true));
+      }
+
+      window.addEventListener('resize', resize);
+      resize();
+
+      function render() {
+        time += 0.016;
+        ctx.clearRect(0, 0, width, height);
+
+        // 1. Дымные клубы (обычный режим, чтобы держать графитовую глубину)
+        ctx.globalCompositeOperation = 'source-over';
+        for (const p of smokeParticles) {
+          p.life++;
+          p.x += p.vx + Math.sin(time * 0.6 + p.phase) * p.sway * 0.4;
+          p.y += p.vy;
+          const t = p.life / p.maxLife;
+          const fade = t < 0.15 ? t / 0.15 : 1 - (t - 0.15) / 0.85;
+          const alpha = Math.max(0, fade) * p.alpha * 0.55;
+
+          ctx.globalAlpha = alpha;
+          ctx.drawImage(
+            smokeSprite,
+            p.x - p.size / 2,
+            p.y - p.size / 2,
+            p.size,
+            p.size
+          );
+
+          if (p.life >= p.maxLife || p.y < -p.size) {
+            Object.assign(p, spawnSmoke(false));
+          }
+        }
+
+        // 2. Языки пламени (режим screen, чтобы светились на чёрном)
+        ctx.globalCompositeOperation = 'screen';
+        for (const p of flameParticles) {
+          p.life++;
+          p.x += p.vx + Math.sin(time * 1.15 + p.phase) * p.sway * 0.65;
+          p.y += p.vy;
+          const t = p.life / p.maxLife;
+          const fade = t < 0.12 ? t / 0.12 : Math.pow(1 - (t - 0.12) / 0.88, 1.4);
+          const flicker = 0.82 + 0.18 * Math.sin(time * 7 + p.phase);
+
+          ctx.globalAlpha = Math.max(0, fade) * p.alpha * flicker * 0.6;
+          ctx.drawImage(
+            flameSprite,
+            p.x - p.size / 2,
+            p.y - p.size / 2,
+            p.size,
+            p.size
+          );
+
+          if (p.life >= p.maxLife || p.y < -p.size) {
+            Object.assign(p, spawnFlame(false));
+          }
+        }
+
+        // 3. Угли и искры
+        ctx.globalCompositeOperation = 'lighter';
+        for (const s of sparks) {
+          s.life++;
+          s.x += s.vx + Math.sin(time * 2.2 + s.phase) * 0.25;
+          s.y += s.vy;
+          const t = s.life / s.maxLife;
+          const fade = t < 0.1 ? t / 0.1 : 1 - (t - 0.1) / 0.9;
+          const flicker = 0.45 + 0.55 * Math.sin(time * 11 + s.phase) ** 2;
+
+          ctx.globalAlpha = Math.max(0, fade) * flicker * 0.9;
+          ctx.drawImage(
+            sparkSprite,
+            s.x - s.size / 2,
+            s.y - s.size / 2,
+            s.size,
+            s.size
+          );
+
+          if (s.life >= s.maxLife || s.y < -20) {
+            Object.assign(s, spawnSpark(false));
+          }
+        }
+
+        ctx.globalAlpha = 1;
+        requestAnimationFrame(render);
+      }
+
+      requestAnimationFrame(render);
+    })();
   </script>
 </body>
 </html>

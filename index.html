@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AURA — приватный браузер для Windows</title>
+  <title>AURA — браузер для Windows</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
@@ -530,10 +530,11 @@
       padding: 12px 0;
       border-bottom: 1px solid var(--border);
       font-size: 14px;
+      gap: 16px;
     }
 
     .metric-row span:first-child { color: var(--text-muted); }
-    .metric-row span:last-child { font-weight: 600; font-family: 'JetBrains Mono', monospace; }
+    .metric-row span:last-child { font-weight: 600; font-family: 'JetBrains Mono', monospace; text-align: right; }
 
     .cta-box {
       background: radial-gradient(circle at 50% 0%, rgba(255,255,255,0.09), rgba(255,255,255,0.02) 70%);
@@ -551,9 +552,33 @@
 
     .cta-box p {
       color: var(--text-muted);
-      max-width: 540px;
+      max-width: 560px;
       margin: 0 auto 28px;
     }
+
+    .cta-actions {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 26px;
+    }
+
+    .file-meta {
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px 22px;
+      padding: 12px 20px;
+      border-radius: 12px;
+      background: rgba(0,0,0,0.35);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .file-meta strong { color: var(--text); font-weight: 500; }
 
     footer {
       border-top: 1px solid var(--border);
@@ -564,6 +589,13 @@
       position: relative;
       z-index: 1;
     }
+
+    footer a {
+      color: var(--text-muted);
+      text-decoration: none;
+    }
+
+    footer a:hover { color: var(--text); }
 
     @media (max-width: 900px) {
       .features-grid, .showcase-panels { grid-template-columns: 1fr; }
@@ -592,9 +624,11 @@
         <li><a href="#preview">Интерфейс</a></li>
         <li><a href="#features">Возможности</a></li>
         <li><a href="#privacy">Приватность</a></li>
-        <li><a href="#download">Скачать</a></li>
+        <li><a href="https://github.com/ArtworkPunk/AURAbrowser/releases" target="_blank" rel="noopener">Релизы</a></li>
       </ul>
-      <a href="#download" class="btn btn-primary">Скачать</a>
+      <a href="https://github.com/ArtworkPunk/AURAbrowser/releases/download/1.0.0/Aura.Browser-amd64-installer.exe" class="btn btn-primary">
+        Скачать 1.0.0
+      </a>
     </div>
   </header>
 
@@ -602,16 +636,20 @@
     <section class="hero">
       <div class="badge">
         <span></span>
-        Windows • Go + WebView2 • Локальная сборка
+        Windows 10/11 (amd64) • Версия 1.0.0 • Закрытый исходный код
       </div>
       <h1>Браузер, в котором<br>ничего не отвлекает</h1>
       <p>
         AURA — минималистичный браузер с тёмным интерфейсом, живой стартовой страницей,
-        встроенной фильтрацией рекламы и DNS-списками. Без телеметрии и лишнего шума.
+        встроенной фильтрацией рекламы и DNS-списками. Публикуется только готовый установщик.
       </p>
       <div class="hero-actions">
-        <a href="#download" class="btn btn-primary">Получить сборку</a>
-        <a href="#preview" class="btn btn-secondary">Посмотреть интерфейс</a>
+        <a href="https://github.com/ArtworkPunk/AURAbrowser/releases/download/1.0.0/Aura.Browser-amd64-installer.exe" class="btn btn-primary">
+          Скачать установщик (.exe)
+        </a>
+        <a href="https://github.com/ArtworkPunk/AURAbrowser/releases" target="_blank" rel="noopener" class="btn btn-secondary">
+          Страница релизов
+        </a>
       </div>
 
       <!-- Макет браузера -->
@@ -763,15 +801,15 @@
           <div>
             <h3>Ваши данные остаются у вас</h3>
             <p>
-              AURA собирается локально и хранит настройки на вашем компьютере.
-              В проект не встроены трекеры, аналитика и облачная синхронизация.
+              AURA хранит настройки на вашем компьютере. В браузер не встроены трекеры,
+              аналитика и облачная синхронизация, а исходный код проекта не публикуется.
             </p>
           </div>
           <div class="metric-list">
             <div class="metric-row"><span>Телеметрия</span><span>Отключена</span></div>
             <div class="metric-row"><span>Блок-листы</span><span>Локальные</span></div>
             <div class="metric-row"><span>Движок</span><span>WebView2</span></div>
-            <div class="metric-row" style="border-bottom:none;"><span>Распространение</span><span>По запросу</span></div>
+            <div class="metric-row" style="border-bottom:none;"><span>Исходный код</span><span>Закрыт</span></div>
           </div>
         </div>
 
@@ -794,20 +832,32 @@
 
     <section class="section" id="download" style="padding-top: 24px;">
       <div class="cta-box">
-        <h2>Сборка AURA для Windows</h2>
+        <h2>Скачать AURA 1.0.0</h2>
         <p>
-          Проект распространяется в виде готовой сборки без публикации внутренних файлов и логов.
-          Чтобы получить архив или связаться с автором — используйте кнопку ниже.
+          Готовый установщик для 64-битной Windows. Исходный код проекта закрыт;
+          на GitHub выложены только собранные релизы.
         </p>
-        <button class="btn btn-primary" onclick="openDownloadInfo()">
-          Запросить сборку
-        </button>
+
+        <div class="cta-actions">
+          <a href="https://github.com/ArtworkPunk/AURAbrowser/releases/download/1.0.0/Aura.Browser-amd64-installer.exe" class="btn btn-primary">
+            Скачать Aura.Browser-amd64-installer.exe
+          </a>
+          <a href="https://github.com/ArtworkPunk/AURAbrowser/releases" target="_blank" rel="noopener" class="btn btn-secondary">
+            Все релизы на GitHub
+          </a>
+        </div>
+
+        <div class="file-meta">
+          <span><strong>Файл:</strong> Aura.Browser-amd64-installer.exe</span>
+          <span><strong>Версия:</strong> 1.0.0</span>
+          <span><strong>ОС:</strong> Windows amd64</span>
+        </div>
       </div>
     </section>
   </main>
 
   <footer>
-    AURA Browser • Локальный проект • Без публичного репозитория
+    AURA Browser • Исходный код закрыт • <a href="https://github.com/ArtworkPunk/AURAbrowser/releases" target="_blank" rel="noopener">GitHub Releases</a>
   </footer>
 
   <script>
@@ -840,10 +890,6 @@
         window.open(`https://www.google.com/search?q=${encodeURIComponent(query)}`, '_blank');
       }
     });
-
-    function openDownloadInfo() {
-      alert('Здесь можно указать ссылку на приватный архив, Telegram-бота или форму запроса доступа. Публичный репозиторий не требуется.');
-    }
   </script>
 </body>
 </html>
